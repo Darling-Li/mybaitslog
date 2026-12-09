@@ -20,6 +20,11 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class PrintlnUtil {
 
+    private static final ConsoleViewContentType INSERT_SQL = sqlContentType("MYBATIS_INSERT_SQL", new Color(170, 110, 190));
+    private static final ConsoleViewContentType UPDATE_SQL = sqlContentType("MYBATIS_UPDATE_SQL", Color.PINK);
+    private static final ConsoleViewContentType DELETE_SQL = sqlContentType("MYBATIS_DELETE_SQL", Color.RED);
+    private static final ConsoleViewContentType SELECT_SQL = sqlContentType("MYBATIS_SELECT_SQL", Color.CYAN);
+
     /**
      * 多项目控制台独立性
      */
@@ -103,34 +108,20 @@ public class PrintlnUtil {
      * @param rowLine 行数据
      */
     public static void printlnSqlType(Project project, String rowLine) {
-        final String sqlType = SqlProUtil.getSqlType(rowLine);
-        switch (sqlType) {
-            case "insert":
-                println(project,
-                        rowLine,
-                        new ConsoleViewContentType("styleName", new TextAttributes(new Color(170, 110, 190), null, null, null, Font.PLAIN)),
-                        true);
-                break;
-            case "update":
-                println(project,
-                        rowLine,
-                        new ConsoleViewContentType("styleName", new TextAttributes(Color.PINK, null, null, null, Font.PLAIN)),
-                        true);
-                break;
-            case "delete":
-                println(project,
-                        rowLine,
-                        new ConsoleViewContentType("styleName", new TextAttributes(Color.RED, null, null, null, Font.PLAIN)),
-                        true);
-                break;
-            case "select":
-                println(project,
-                        rowLine,
-                        new ConsoleViewContentType("styleName", new TextAttributes(Color.CYAN, null, null, null, Font.PLAIN)),
-                        true);
-                break;
-            default:
-                println(project, rowLine, ConsoleViewContentType.ERROR_OUTPUT, true);
-        }
+        println(project, rowLine, getSqlContentType(rowLine), true);
+    }
+
+    public static ConsoleViewContentType getSqlContentType(String sql) {
+        return switch (SqlProUtil.getSqlType(sql)) {
+            case "insert" -> INSERT_SQL;
+            case "update" -> UPDATE_SQL;
+            case "delete" -> DELETE_SQL;
+            case "select" -> SELECT_SQL;
+            default -> ConsoleViewContentType.ERROR_OUTPUT;
+        };
+    }
+
+    private static ConsoleViewContentType sqlContentType(String name, Color color) {
+        return new ConsoleViewContentType(name, new TextAttributes(color, null, null, null, Font.PLAIN));
     }
 }

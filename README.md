@@ -37,7 +37,7 @@ WHERE f_type = 2;
 
 ### 手动还原 SQL
 
-右键单击 IDEA 侧栏的 **MyBatis Log** 图标，选择 **Restore Sql**。在 **Text** 页签左侧粘贴或输入 MyBatis 的 `Preparing:` 和 `Parameters:` 日志，点 **Restore** 后即可查看和复制右侧的 SQL。
+右键单击 IDEA 侧栏的 **MyBatis Log** 图标，选择 **Restore Sql**。在 **Text** 页签左侧粘贴或输入 MyBatis 的 `Preparing:` 和 `Parameters:` 日志，点 **Restore** 后即可查看和复制右侧的 SQL。两边都显示行号，可用各自右侧的清空按钮。输入框支持 `Enter` 换行，以及 IDEA 默认的 `Shift+Enter` 起新行。
 
 ### 在线安装(搜索)
 

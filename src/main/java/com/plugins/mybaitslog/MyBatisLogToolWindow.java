@@ -76,7 +76,7 @@ public class MyBatisLogToolWindow implements ToolWindowFactory, DumbAware {
         ContentManager manager = toolWindow.getContentManager();
         Content text = manager.findContent(TEXT_TAB);
         if (text == null) {
-            RestoreSqlPanel panel = new RestoreSqlPanel();
+            RestoreSqlPanel panel = new RestoreSqlPanel(toolWindow.getProject());
             text = ContentFactory.getInstance().createContent(panel, TEXT_TAB, false);
             text.setPreferredFocusableComponent(panel.getInput());
             manager.addContent(text);
