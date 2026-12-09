@@ -1,7 +1,6 @@
 package com.plugins.mybaitslog.util;
 
 import com.plugins.mybaitslog.type.JavaType;
-import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.EnumUtils;
 
 import java.util.*;
@@ -41,7 +40,7 @@ public class SqlProUtil {
      * @return String
      */
     public static String getSqlType(String sql) {
-        if (StringUtils.isNotBlank(sql)) {
+        if (sql != null && !sql.isBlank()) {
             String lowerLine = sql.toLowerCase().trim();
             if (lowerLine.startsWith("insert")) {
                 return "insert";
@@ -80,10 +79,22 @@ public class SqlProUtil {
      * @return
      */
     public static String[] restoreSql(String PREPARING, final String PARAMETERS, final String preparingLine, final String parametersLine) {
-        final String[] preparingLineSplit = preparingLine.split(PREPARING);
-        final String[] parametersLineSplit = parametersLine.split(PARAMETERS);
+        return restoreSql(PREPARING, PARAMETERS, preparingLine, parametersLine, false);
+    }
+
+    public static String restoreCompleteSql(String preparing, String parameters, String preparingLine, String parametersLine) {
+        return restoreSql(preparing, parameters, preparingLine, parametersLine, true)[1];
+    }
+
+    private static String[] restoreSql(String preparingMarker, String parametersMarker, String preparingLine,
+                                       String parametersLine, boolean requireAllParameters) {
+        final String[] preparingLineSplit = preparingLine.split(Pattern.quote(preparingMarker), 2);
+        final String[] parametersLineSplit = parametersLine.split(Pattern.quote(parametersMarker), 2);
         final Object[] preparing = getPreparing(preparingLineSplit);
         final Object[] parameters = getParameters(parametersLineSplit);
+        if (requireAllParameters && ((String) preparing[1]).split("%s", -1).length - 1 != parameters.length) {
+            return new String[]{(String) preparing[0], ""};
+        }
         try {
             String sqlformatLike = ProcessLikeSymbol(String.format((String) preparing[1], parameters));
             final String sqlformat = ProcessSubstringSymbol(sqlformatLike, (HashMap<Object, Object>) preparing[2]);
@@ -93,7 +104,7 @@ public class SqlProUtil {
             }
             return new String[]{(String) preparing[0], result};
         } catch (Exception e) {
-            final String result = BASIC_FORMATTER.format((String) preparing[1]);
+            final String result = requireAllParameters ? "" : BASIC_FORMATTER.format((String) preparing[1]);
             return new String[]{(String) preparing[0], result};
         }
     }
@@ -172,7 +183,7 @@ public class SqlProUtil {
      * @return String[]
      */
     private static Object[] getParameters(String[] parametersLineSplit) {
-        if (parametersLineSplit.length == 2) {
+        if (parametersLineSplit.length == 2 && !parametersLineSplit[1].isBlank()) {
             //Mybatis的特性一定保证参数数量是一致的
             final String[] split = parametersLineSplit[1].split(Separate);
             final Matcher matcher = PSeparate.matcher(parametersLineSplit[1]);
@@ -203,10 +214,11 @@ public class SqlProUtil {
     private static String quotationTypeFormat(String[] parametersTypeOrValue) {
         if (EnumUtils.isValidEnumIgnoreCase(JavaType.class, parametersTypeOrValue[1])) {
             JavaType javaType = EnumUtils.getEnumIgnoreCase(JavaType.class, parametersTypeOrValue[1]);
+            String value = parametersTypeOrValue[0].replace("'", "''");
             if (SqlProUtil.ShowLiteral && javaType.isShowLiteral()) {
-                return String.format("%s'%s'", javaType.getLiteralName(), parametersTypeOrValue[0]);
+                return String.format("%s'%s'", javaType.getLiteralName(), value);
             }
-            return String.format("'%s'", parametersTypeOrValue[0]);
+            return String.format("'%s'", value);
         }
         return parametersTypeOrValue[0];
     }

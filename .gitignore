@@ -27,6 +27,7 @@ out
 gen
 build
 .gradle
+.intellijPlatform/
 gradle
 libs
 idea-sandbox

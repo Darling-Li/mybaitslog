@@ -1,9 +1,6 @@
 package com.plugins.mybaitslog.util;
 
 import com.intellij.ide.util.PropertiesComponent;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.wm.ToolWindow;
-import com.intellij.openapi.wm.ToolWindowManager;
 
 /**
  * 配置项参数,设置持久化
@@ -13,27 +10,6 @@ import com.intellij.openapi.wm.ToolWindowManager;
  * @date 2020/8/23 17:14
  */
 public class ConfigUtil {
-
-    /**
-     * 显示窗口
-     *
-     * @param project
-     */
-    public static void setShowMyBatisLog(Project project) {
-        //查看配置文件 plugin.xml 中 toolWindow 的id
-        ToolWindow toolWindow = ToolWindowManager.getInstance(project).getToolWindow("MyBatis Log");
-        if (toolWindow != null) {
-            if (!toolWindow.isVisible()) {
-                toolWindow.show(() -> {
-                });
-            }
-            if (!toolWindow.isActive()) {
-                //激活Restore Sql tab
-                toolWindow.activate(() -> {
-                });
-            }
-        }
-    }
 
     /**
      * 获取关键字常量配置

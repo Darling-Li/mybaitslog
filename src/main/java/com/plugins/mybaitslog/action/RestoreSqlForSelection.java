@@ -7,9 +7,9 @@ import com.intellij.openapi.actionSystem.LangDataKeys;
 import com.intellij.openapi.editor.Caret;
 import com.intellij.openapi.editor.CaretModel;
 import com.intellij.openapi.project.Project;
+import com.plugins.mybaitslog.MyBatisLogToolWindow;
 import com.plugins.mybaitslog.icons.Icons;
 import com.plugins.mybaitslog.util.*;
-import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -38,10 +38,10 @@ public class RestoreSqlForSelection extends AnAction {
         CaretModel caretModel = Objects.requireNonNull(e.getData(LangDataKeys.EDITOR)).getCaretModel();
         Caret currentCaret = caretModel.getCurrentCaret();
         String selectedText = currentCaret.getSelectedText();
-        ConfigUtil.setShowMyBatisLog(project);
+        MyBatisLogToolWindow.showSqlTab(project);
         final String preparing = ConfigUtil.getPreparing();
         final String parameters = ConfigUtil.getParameters();
-        if (StringUtils.isNotEmpty(selectedText)) {
+        if (selectedText != null && !selectedText.isEmpty()) {
             //分割每一行
             String[] selectedRowText = selectedText.split("\n");
             if (isKeyWord(project, selectedText, selectedRowText, preparing, parameters)) {
@@ -66,7 +66,7 @@ public class RestoreSqlForSelection extends AnAction {
      * @param parameters      关键字
      */
     private boolean isKeyWord(Project project, String selectedText, String[] selectedRowText, String preparing, String parameters) {
-        if (StringUtils.isNotBlank(selectedText) && selectedText.contains(preparing) && selectedText.contains(parameters)) {
+        if (!selectedText.isBlank() && selectedText.contains(preparing) && selectedText.contains(parameters)) {
             //必须大于两行,MyBatis输出有两行关键信息
             if (selectedRowText.length >= 2) {
                 return true;
@@ -96,12 +96,12 @@ public class RestoreSqlForSelection extends AnAction {
                 continue;
             }
             //第一行不为空的情况下,找寻第二个关键字
-            if (!StringUtils.isEmpty(preparingLine) && currentLine.contains(parameters)) {
+            if (!preparingLine.isEmpty() && currentLine.contains(parameters)) {
                 parametersLine = currentLine;
             } else {
                 continue;
             }
-            if (StringUtils.isNotEmpty(preparingLine) && StringUtils.isNotEmpty(parametersLine)) {
+            if (!preparingLine.isEmpty() && !parametersLine.isEmpty()) {
                 //SQL还原
                 String[] restoreSql = SqlProUtil.restoreSql(preparingLine, parametersLine);
                 PrintlnUtil.println(project, KeyNameUtil.SQL_Line + restoreSql[0], ConsoleViewContentType.USER_INPUT);

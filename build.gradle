@@ -1,65 +1,45 @@
-buildscript {
-    repositories {
-        maven { url 'https://maven.aliyun.com/repository/public/' }
-        maven { url "https://www.jetbrains.com/intellij-repository/releases/" }
-        maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
-        mavenLocal()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-    dependencies {
-
-    }
-}
-
 plugins {
     id 'java'
-    id 'idea'
-    id 'org.jetbrains.intellij' version '1.17.4'
+    id 'org.jetbrains.intellij.platform' version '2.11.0'
 }
 
-//2.1 插件配置
-// apply plugin: 'org.jetbrains.intellij'
-// apply plugin: 'idea'
-// apply plugin: 'java'
+group = 'com.liyi'
+version = '2.4.0'
 
-
-group 'com.liyi'
-version '2.3.0'
-
-sourceCompatibility = JavaVersion.VERSION_1_8
-targetCompatibility = JavaVersion.VERSION_1_8
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
 
 repositories {
-    maven { url 'https://maven.aliyun.com/repository/public/' }
-    maven { url "https://www.jetbrains.com/intellij-repository/releases" }
+    mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
 
 dependencies {
-//     testCompile group: 'junit', name: 'junit', version: '4.12'
-    /*compile group: 'com.alibaba', name: 'druid', version: '1.1.23'*/
-//     compile fileTree(dir: 'libs', include: [ '*'])
+    intellijPlatform {
+        def localIde = providers.gradleProperty('ideaLocalPath')
+        if (localIde.isPresent()) {
+            local(localIde.get())
+        } else {
+            intellijIdea('2026.1.4')
+        }
+    }
+    testImplementation 'junit:junit:4.13.2'
 }
 
-intellij {
-    pluginName = "Li-MybatisLog"
-    version = "2023.3.8"
-    type = "IC"
-    sandboxDir = "${rootProject.rootDir}/idea-sandbox"
-    updateSinceUntilBuild = false
-    downloadSources = false
-}
-
-processResources {
-    from('src/main/java') {
-        include '**/*.png'
+intellijPlatform {
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = '261.26222.65'
+            untilBuild = '261.*'
+        }
     }
 }
 
-patchPluginXml {
-
-}
-
-tasks.withType(JavaCompile) {
-    options.encoding = "UTF-8"
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }

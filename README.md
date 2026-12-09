@@ -29,11 +29,15 @@ WHERE f_type = 2;
 
 ### 使用环境
 
-`IntelliJ IDEA Ultimate版（172+）`
+`IntelliJ IDEA 2026.1.4（构建号 261.26222.65）`
 
 ### 源代码构建
 
-    项目管理：Gradle
+使用 JDK 21 和 Gradle 8.13 或更高版本。运行 `gradle buildPlugin` 后，在 `build/distributions` 中获取安装包。
+
+### 手动还原 SQL
+
+右键单击 IDEA 侧栏的 **MyBatis Log** 图标，选择 **Restore Sql**。在 **Text** 页签左侧粘贴或输入 MyBatis 的 `Preparing:` 和 `Parameters:` 日志，点 **Restore** 后即可查看和复制右侧的 SQL。
 
 ### 在线安装(搜索)
 
@@ -41,7 +45,7 @@ WHERE f_type = 2;
 
 ### 手动安装
 
-2020.2 以上版本都支持
+在 IDEA 的插件设置中选择 **Install Plugin from Disk…**，然后选择构建生成的 ZIP 文件。
 
 
 > ##### 说明文档：

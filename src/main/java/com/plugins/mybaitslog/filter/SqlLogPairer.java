@@ -21,24 +21,43 @@ final class SqlLogPairer {
     private static final Pattern THREAD_AFTER_LEVEL = Pattern.compile("(?:TRACE|DEBUG|INFO|WARN|ERROR)\\s+\\[([^\\]]+)]");
 
     private final Map<String, Deque<PendingPreparing>> preparingLinesByThread = new ConcurrentHashMap<>();
+    private String unthreadedPreparing;
 
     /**
      * @return 匹配完成的 SQL 对；未匹配或无法识别线程时返回 {@code null}
      */
     @Nullable
     SqlLogPair accept(String currentLine, String preparing, String parameters) {
-        if (currentLine.contains(preparing)) {
-            final String threadKey = extractThreadKey(currentLine);
+        return accept(currentLine, preparing, parameters, false);
+    }
+
+    @Nullable
+    SqlLogPair accept(String currentLine, String preparing, String parameters, boolean allowUnthreaded) {
+        int preparingAt = currentLine.indexOf(preparing);
+        int parametersAt = currentLine.indexOf(parameters);
+        if (preparingAt < 0 && parametersAt < 0) {
+            return null;
+        }
+
+        boolean isPreparing = preparingAt >= 0 && (parametersAt < 0 || preparingAt < parametersAt);
+        int markerAt = isPreparing ? preparingAt : parametersAt;
+        String threadKey = extractThreadKey(currentLine.substring(0, markerAt));
+        if (isPreparing) {
             if (threadKey != null) {
                 addPreparing(threadKey, currentLine);
+            } else if (allowUnthreaded) {
+                unthreadedPreparing = currentLine;
             }
             return null;
         }
-        if (!currentLine.contains(parameters)) {
-            return null;
+
+        String preparingLine = null;
+        if (threadKey != null) {
+            preparingLine = takePreparing(threadKey);
+        } else if (allowUnthreaded) {
+            preparingLine = unthreadedPreparing;
+            unthreadedPreparing = null;
         }
-        final String threadKey = extractThreadKey(currentLine);
-        final String preparingLine = threadKey == null ? null : takePreparing(threadKey);
         return preparingLine == null ? null : new SqlLogPair(preparingLine, currentLine);
     }
 

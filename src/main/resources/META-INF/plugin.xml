@@ -4,17 +4,13 @@
     <vendor email="643849587@qq.com" url="https://github.com/Darling-Li/mybaitslog">Liyi</vendor>
 
     <!-- 插件版本 -->
-    <version>2.3.0</version>
+    <version>2.4.0</version>
     <!-- please see https://confluence.jetbrains.com/display/IDEADEV/Build+Number+Ranges for description -->
-    <idea-version since-build="233"/>
+    <idea-version since-build="261.26222.65" until-build="261.*"/>
     <!-- 插件的描述 -->
     <description><![CDATA[
-      <ul>
-        <h3>English:</h3>
-        <li>Format output mybatis-log</li>
-        <h3>中文：</h3>
-        <li>格式化输出 mybatis-log</li>
-      </ul>
+        Format MyBatis SQL logs and restore executable SQL from pasted log text.
+        <p>格式化输出 MyBatis 日志，并支持从粘贴或手填的日志中还原 SQL。</p>
     ]]></description>
 
     <!-- 插件的功能 -->
